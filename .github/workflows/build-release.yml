@@ -95,8 +95,12 @@ jobs:
         run: |
           TAG="${{ steps.target.outputs.tag }}"
           cd upstream
-          git remote add fork "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
-          git push --force fork "refs/tags/$TAG"
+          # Don't push the tag to the fork: the tag commit carries upstream's
+          # .github/workflows/*.yaml and the workflow's GITHUB_TOKEN lacks the
+          # `workflows` permission, so the push is rejected ("refusing to allow
+          # a GitHub App to create or update workflow ... without `workflows`
+          # permission"). The release is published against the master branch
+          # instead, so no tag push is needed.
           cd ..
 
           if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
